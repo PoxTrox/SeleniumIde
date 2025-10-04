@@ -17,11 +17,14 @@ public class TC01IfUserIsInvalidTryAgainTest
     private IWebDriver driver;
     public IDictionary<string, object> vars { get; private set; }
     private IJavaScriptExecutor js;
+    private ChromeOptions chromeOptions;
 
     [SetUp]
     public void SetUp()
     {
-        driver = new ChromeDriver();
+        chromeOptions = new ChromeOptions();
+        chromeOptions.AddArgument("--headless");
+        driver = new ChromeDriver(chromeOptions);
         js = (IJavaScriptExecutor)driver;
         vars = new Dictionary<string, object>();
     }
@@ -58,7 +61,7 @@ public class TC01IfUserIsInvalidTryAgainTest
         // 10 | storeText | css=*[data-test="error"] | errorMessage
         vars["errorMessage"] = driver.FindElement(By.CssSelector("*[data-test=\"error\"]")).Text;
         // 11 | if |  ${errorMessage} === "Epic sadface: Username and password do not match any user in this service" | 
-        if ((Boolean)js.ExecuteScript("return (arguments[0] === \'Epic sadface: Username and password do not match any user in this service\')", vars["errorMessage"]))
+        if ((bool)js.ExecuteScript("return (arguments[0] === \'Epic sadface: Username and password do not match any user in this service\')", vars["errorMessage"]))
         {
             // 12 | echo | Wrong username | 
             Console.WriteLine("Wrong username");
